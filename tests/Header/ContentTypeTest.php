@@ -128,6 +128,8 @@ final class ContentTypeTest extends TestCase
         return [
             'json with charset'    => ['application/json; charset=utf-8', ContentType::ApplicationJson],
             'html without charset' => ['text/html', ContentType::TextHtml],
+            'mixed case and quoted charset' => ['Text/HTML;Charset="utf-8"', ContentType::TextHtml],
+            'HTTP whitespace' => [' 	Text/HTML 	; charset=utf-8', ContentType::TextHtml],
             'invalid type'         => ['application/invalid', null],
             'empty string'         => ['', null],
         ];
@@ -145,6 +147,12 @@ final class ContentTypeTest extends TestCase
             'header with extra spaces'   => [' application/json ;  charset=UTF-8 ', 'UTF-8'],
             'case insensitive'           => ['application/json; CharSet=UTF-8', 'UTF-8'],
             'empty header'               => ['', null],
+            'quoted charset' => ['Text/HTML;Charset="utf-8"', 'utf-8'],
+            'quoted whitespace stays in value' => ['text/html; charset=" utf-8 "', ' utf-8 '],
+            'quoted pair' => ['text/html; charset="utf\\-8"', 'utf-8'],
+            'quoted other parameter' => ['text/html; note="x;charset=wrong"; charset="utf-8"', 'utf-8'],
+            'other parameter with charset suffix' => ['text/html; x-charset=utf-8', null],
+            'unknown media type' => ['application/unknown; charset="utf-8"', 'utf-8'],
         ];
     }
 
