@@ -76,7 +76,7 @@ enum ContentType: string
             return null;
         }
 
-        return self::tryFrom($baseType);
+        return self::tryFrom(strtolower(trim($baseType, " \t")));
     }
 
     /**
@@ -84,7 +84,8 @@ enum ContentType: string
      *
      * This method SHOULD be used when charset negotiation or validation is
      * required. If no charset is present, this method MUST return null. The
-     * extracted charset value SHALL be trimmed of surrounding HTTP whitespace (SP and HTAB).
+     * extracted charset value SHALL exclude surrounding HTTP whitespace (SP and HTAB).
+     * Quoted values SHALL be decoded according to HTTP quoted-string rules.
      *
      * @param string $contentTypeHeader the full Content-Type header value
      *
@@ -92,8 +93,22 @@ enum ContentType: string
      */
     public static function getCharset(string $contentTypeHeader): ?string
     {
-        if (preg_match('/charset=([^;]+)/i', $contentTypeHeader, $matches)) {
-            return trim($matches[1], " \t");
+        preg_match_all(
+            '/;[ \t]*([^=; \t]+)[ \t]*=[ \t]*+("(?:[^"\\\\]++|\\\\.)*+"|[^";]++)(?=[ \t]*(?:;|$))/',
+            $contentTypeHeader,
+            $parameters,
+            \PREG_SET_ORDER
+        );
+        foreach ($parameters as $parameter) {
+            if (0 !== strcasecmp($parameter[1], 'charset')) {
+                continue;
+            }
+
+            $value = trim($parameter[2], " \t");
+
+            return str_starts_with($value, '"')
+                ? preg_replace('/\\\\(.)/s', '$1', substr($value, 1, -1))
+                : $value;
         }
 
         return null;
