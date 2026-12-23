@@ -94,7 +94,7 @@ enum ContentType: string
     public static function getCharset(string $contentTypeHeader): ?string
     {
         preg_match_all(
-            '/;[ \t]*([^=; \t]+)[ \t]*=[ \t]*("(?:[^"\\\\]|\\\\.)*"|[^;]+)/',
+            '/;[ \t]*([^=; \t]+)[ \t]*=[ \t]*+("(?:[^"\\\\]++|\\\\.)*+"|[^";]++)(?=[ \t]*(?:;|$))/',
             $contentTypeHeader,
             $parameters,
             \PREG_SET_ORDER

@@ -148,6 +148,8 @@ final class ContentTypeTest extends TestCase
             'case insensitive'           => ['application/json; CharSet=UTF-8', 'UTF-8'],
             'empty header'               => ['', null],
             'quoted charset' => ['Text/HTML;Charset="utf-8"', 'utf-8'],
+            'incomplete quoted charset' => ['text/html; charset="utf-8', null],
+            'long quoted parameter' => ['text/html; note="' . str_repeat('a', 12000) . '"; charset=utf-8', 'utf-8'],
             'quoted whitespace stays in value' => ['text/html; charset=" utf-8 "', ' utf-8 '],
             'quoted pair' => ['text/html; charset="utf\\-8"', 'utf-8'],
             'quoted other parameter' => ['text/html; note="x;charset=wrong"; charset="utf-8"', 'utf-8'],
