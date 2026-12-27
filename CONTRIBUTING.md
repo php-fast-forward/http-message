@@ -17,15 +17,12 @@ with `check --since=origin/main --source=github --no-interaction` using the same
 
 Run `composer install` to fetch the project skill into
 `.agents/skills/fast-forward-changelog`. The committed `skills.json` selects its
-GitHub source through `llm/skills`; generated `.agents` files stay out of Git.
+GitHub source at `^0.7.1` through `llm/skills`. Generated `.agents` files stay
+out of Git.
 This does not install Changelog's runtime dependencies into the library.
 Inspect the copy with `composer skills:show` and refresh compatible versions with
 `composer skills:update --from=github`. Keep the skill under this manager's
 ownership; do not run the legacy Changelog skill installer on it.
-Its PHP integration example currently shows a CLI check outside the disposable
-target directory. Run that check with `--cwd=/absolute/project` to validate the
-same project. The bundled payload remains intact so native integrity checks and
-future updates remain reliable; the example correction belongs upstream.
 
 The GitHub workflow checks fragments, maintains PR feedback and prepares a
 version PR from stable ancestral tags and committed history. Review that PR's
